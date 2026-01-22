@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Pro Group</title>
+    <style>
+        body { font-family: sans-serif; background: #e5ddd5; margin: 0; display: flex; justify-content: center; }
+        #chat-container { width: 100%; max-width: 450px; background: white; height: 100vh; display: flex; flex-direction: column; }
+        .header { background: #0088cc; color: white; padding: 15px; text-align: center; font-weight: bold; }
+        #messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .bubble { background: #fff; padding: 10px; border-radius: 10px; align-self: flex-start; max-width: 80%; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .input-area { padding: 15px; background: #f0f0f0; border-top: 1px solid #ddd; }
+        input { width: 100%; padding: 12px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #0088cc; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div class="header">MEGA PRO GROUP 👥</div>
+        <div id="messages"></div>
+        <div class="input-area">
+            <input type="text" id="user" placeholder="Nama Anda...">
+            <input type="text" id="msg" placeholder="Ketik pesan grup...">
+            <button onclick="kirim()">Kirim</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    <script>
+        // Konfigurasi otomatis untuk Deni
+        const firebaseConfig = {
+            apiKey: "AIzaSyBUkY1T_4enrtS9cgp84MH2GnG5R1-e34",
+            authDomain: "mega-chat-b2ea5.firebaseapp.com",
+            databaseURL: "https://mega-chat-b2ea5-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "mega-chat-b2ea5",
+            storageBucket: "mega-chat-b2ea5.firebasestorage.app",
+            messagingSenderId: "263241409496",
+            appId: "1:263241409496:web:8bf7ecf96569c4c7bc08ad"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function kirim() {
+            const u = document.getElementById('user').value;
+            const m = document.getElementById('msg').value;
+            if(u && m) {
+                db.ref('chats').push({ nama: u, teks: m });
+                // Notif ke Telegram Deni
+                fetch(`https://api.telegram.org/bot8522796854:AAF-iLHorCEB9rOPvot6u0dRD9I5R1YiLVE/sendMessage?chat_id=8478423714&text=💬 *${u}*: ${m}&parse_mode=Markdown`);
+                document.getElementById('msg').value = '';
+            }
+        }
+
+        db.ref('chats').on('child_added', (s) => {
+            const d = s.val();
+            document.getElementById('messages').innerHTML += `<div class="bubble"><b>${d.nama}</b><br>${d.teks}</div>`;
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        });
+    </script>
+</body>
+</html>
